@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10172b">
+<title>Викуля, это наше приключение ❤️</title>
+<style>
+:root{--ink:#f8f2ff;--pink:#ff8db8;--gold:#ffd98a;--panel:rgba(17,24,48,.94)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#27365b 0,#111a31 55%,#090f20 100%);color:var(--ink);font-family:Georgia,serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:12px}
+#game{width:min(100%,760px);position:relative}
+header{text-align:center;padding:5px 8px 10px}
+h1{font-size:clamp(22px,5vw,34px);margin:2px 0;color:#ffe0ed;text-shadow:0 2px 12px #ff79ad66}
+.subtitle{font:13px system-ui;color:#c5d3ed}
+#hud{display:flex;justify-content:space-between;gap:8px;align-items:center;font:13px system-ui;color:#e4e9ff;margin:0 2px 8px}
+.pill{background:#ffffff12;border:1px solid #ffffff20;border-radius:20px;padding:7px 11px}
+#scene{position:relative;border:3px solid #9db8d8;border-radius:13px;overflow:hidden;box-shadow:0 14px 40px #0008;background:#182847}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#10182beF;border:1px solid #ffffff40;border-radius:12px;padding:9px 13px;font:13px system-ui;text-align:center;max-width:90%;display:none}
+#controls{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 2px;gap:12px}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:4px}
+button{border:1px solid #ffffff38;background:#ffffff16;color:white;border-radius:12px;font: bold 18px system-ui;cursor:pointer;touch-action: manipulation}
+button:active{background:#ff8db866;transform:scale(.97)}
+.pad button{font-size:20px}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#action{padding:0 18px;height:88px;background:linear-gradient(145deg,#a94c80,#653d8b);font-size:14px;max-width:150px}
+.hint{text-align:center;color:#b9c7df;font:12px system-ui;margin:8px 0 2px}
+.overlay{position:absolute;inset:0;background:#091126d9;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.card{width:min(100%,480px);max-height:95%;overflow:auto;background:linear-gradient(155deg,#26385b,#17213d);border:1px solid #ffffff45;border-radius:18px;padding:23px 20px;text-align:center;box-shadow:0 15px 50px #0009}
+.card h2{color:#ffd7e8;margin:0 0 12px;font-size:26px}
+.card p{line-height:1.55;color:#edf0ff;font-size:16px}
+.card .small{font:13px system-ui;color:#c4d2ec}
+.primary{background:linear-gradient(135deg,#ed7eaa,#a85caa);border:0;padding:13px 22px;border-radius:24px;font: bold 15px system-ui;margin-top:8px}
+.answer{display:block;width:100%;padding:11px;margin:8px 0;text-align:left;font:14px system-ui;background:#ffffff12}
+.hidden{display:none!important}
+#letter{text-align:left;white-space:pre-line;font-size:16px;line-height:1.65}
+@media(min-width:650px){#controls{padding-left:12%;padding-right:12%}}
+</style>
+</head>
+<body>
+<div id="game">
+<header>
+<h1>Викуля, это наше приключение ❤️</h1>
+<div class="subtitle">Маленькая зимняя история для самого дорогого человека</div>
+</header>
+<div id="hud">
+ <span class="pill" id="chapter">Глава 1 · Зимняя прогулка</span>
+ <span class="pill" id="score">♡ 0 / 5</span>
+</div>
+<div id="scene">
+<canvas id="world" width="640" height="420" aria-label="Игровое поле"></canvas>
+<div id="toast"></div>
+<div class="overlay" id="intro"><div class="card">
+<div style="font-size:42px">❄️🎄❄️</div>
+<h2>Для моей Викуленьки</h2>
+<p>В эту новогоднюю ночь я приготовил для тебя маленькое приключение. Нас ждут снег, огоньки, загадки и несколько секретов.</p>
+<p class="small">Пройди путь вместе со мной, собери пять сердечек и найди нашу главную историю.</p>
+<button class="primary" id="start">Начать приключение</button>
+</div></div>
+<div class="overlay hidden" id="quiz"><div class="card">
+<h2 id="quizTitle">Маленькая загадка</h2><p id="quizText"></p><div id="answers"></div>
+<p class="small" id="quizNote">Можно ошибаться. В этой игре никто не получает двойку ❤️</p>
+</div></div>
+<div class="overlay hidden" id="final"><div class="card">
+<div style="font-size:42px">🎁❤️🎄</div><h2>Ты нашла самое главное</h2>
+<p id="letter">Моя любимая Викуля!
+
+15 декабря нам исполнился 1 год и 5 месяцев. За это время ты стала огромной частью моей жизни.
+
+Я благодарен тебе за каждую встречу, каждое объятие, каждую улыбку и все моменты, которые мы пережили вместе.
+
+Я не знаю, что приготовил нам следующий год, но точно знаю одно: я хочу встречать его рядом с тобой.
+
+Хочу, чтобы у нас было ещё больше счастливых воспоминаний, путешествий, приключений и поводов улыбаться.
+
+Спасибо, что ты у меня есть. Я очень сильно тебя люблю!
+
+С Новым годом, моя Викуля! ❤️
+
+Но подожди...
+ЭТО ЕЩЁ НЕ ВСЁ ❤️</p>
+<p class="small">И это правда. Самый главный сюрприз ещё впереди...</p>
+<button class="primary" id="again">Обнять ещё раз ❤️</button>
+</div></div>
+</div>
+<div id="controls">
+<div class="pad">
+<button id="up" aria-label="Вверх">▲</button><button id="left" aria-label="Влево">◀</button><button id="down" aria-label="Вниз">▼</button><button id="right" aria-label="Вправо">▶</button>
+</div>
+<button id="action">Поговорить<br> / действие</button>
+</div>
+<div class="hint">Управление: стрелки на клавиатуре или кнопки. Подойди к светящимся сердцам и нажми «Действие».</div>
+</div>
+<script>
+const c=document.getElementById('world'),ctx=c.getContext('2d');
+const W=640,H=420,T=32,cols=20,rows=13;
+let player={x:2,y:9,face:1},girl={x:1,y:9},hearts=[],collected=0,started=false,near=null,stage=0,quizDone=[false,false,false],snow=[];
+for(let i=0;i<75;i++)snow.push({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2,v:.35+Math.random()*.8});
+const map=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>{
+ if(x===0||y===0||x===cols-1||y===rows-1)return 1;
+ if((x===5&&y>2&&y<8)||(x===13&&y>4&&y<10))return 1;
+ if((x===8&&y===3)||(x===9&&y===3)||(x===10&&y===3))return 1;
+ return 0;
+}));
+const spots=[{x:4,y:8},{x:7,y:5},{x:11,y:9},{x:15,y:7},{x:17,y:3}];
+hearts=spots.map((p,i)=>({...p,got:false,id:i}));
+const quizzes=[
+{title:'Первый секрет ❤️',text:'Что делает наши встречи особенными?',answers:['То, что мы рядом друг с другом','Количество пройденных километров','Самая вкусная пицца'],correct:0,done:'Первый секрет открыт. Самое ценное для меня — время с тобой.'},
+{title:'Второй секрет ✨',text:'Что я хочу собирать с тобой в новом году?',answers:['Только игровые достижения','Новые счастливые воспоминания','Коллекцию снежков'],correct:1,done:'Именно так. Пусть впереди будет ещё много наших историй.'},
+{title:'Третий секрет 🎄',text:'Какой подарок я хочу дарить тебе каждый день?',answers:['Хорошее настроение, заботу и любовь','Домашние задания','Сугробы снега'],correct:0,done:'Правильный ответ. И постараюсь не забывать об этом.'}
+];
+function tile(x,y){return map[y]?.[x]??1}
+function drawTree(x,y){ctx.fillStyle='#174b48';ctx.fillRect(x*T+8,y*T+8,16,19);ctx.fillStyle='#236b5c';ctx.fillRect(x*T+4,y*T+4,24,12);ctx.fillRect(x*T+7,y*T,18,10);ctx.fillStyle='#d9f3ff';ctx.fillRect(x*T+6,y*T+3,4,3)}
+function person(x,y,isGirl=false){
+ let px=x*T+16,py=y*T+16;
+ ctx.fillStyle='#0c1527';ctx.fillRect(px-7,py+5,14,9);
+ ctx.fillStyle=isGirl?'#e6a3bd':'#6aa8cf';ctx.fillRect(px-7,py-5,14,13);
+ ctx.fillStyle='#f4c8a9';ctx.fillRect(px-6,py-14,12,11);
+ ctx.fillStyle=isGirl?'#69415b':'#473a3d';ctx.fillRect(px-7,py-16,14,5);
+ ctx.fillStyle='#fff';ctx.fillRect(px+2,py-10,2,2);
+ ctx.fillStyle='#e7edf7';ctx.fillRect(px-7,py+13,5,3);ctx.fillRect(px+2,py+13,5,3);
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#dceaf5';ctx.fillRect(0,0,W,H);
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  ctx.fillStyle=((x+y)%2)?'#d8e8f4':'#d2e3f0';ctx.fillRect(x*T,y*T,T,T);
+  if(tile(x,y)===1){ctx.fillStyle='#54758b';ctx.fillRect(x*T,y*T,T,T);ctx.fillStyle='#7898ae';ctx.fillRect(x*T+3,y*T+3,26,25);ctx.fillStyle='#dcebf5';ctx.fillRect(x*T+4,y*T+3,8,3)}
+ }
+ // pathway and cozy buildings
+ ctx.fillStyle='#b9d1e2';ctx.fillRect(0,10*T,W,2*T);
+ ctx.fillStyle='#754f67';ctx.fillRect(8*T,1*T,4*T,2*T);ctx.fillStyle='#d98d8c';ctx.fillRect(8*T+5,1*T+5,118,20);
+ ctx.fillStyle='#ffdc9b';ctx.fillRect(9*T,2*T-8,16,18);ctx.fillRect(11*T,2*T-8,16,18);
+ ctx.fillStyle='#604b69';ctx.fillRect(15*T,1*T,3*T,2*T);ctx.fillStyle='#ffcf91';ctx.fillRect(16*T,2*T-8,18,18);
+ // trees
+ [[2,2],[3,3],[6,2],[14,2],[18,5],[2,6],[7,10],[12,11],[17,10],[18,9],[3,11]].forEach(p=>drawTree(...p));
+ // decorations
+ for(let x=8;x<13;x++){ctx.fillStyle=x%2?'#ff8cb4':'#ffe19a';ctx.fillRect(x*T+14,3*T+5,5,5)}
+ // hearts
+ hearts.forEach(h=>{if(!h.got){ctx.font='22px serif';ctx.textAlign='center';ctx.fillText('💗',h.x*T+16,h.y*T+23)}});
+ // snowman landmark
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(18*T+16,7*T+20,10,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(18*T+16,7*T+7,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#34445c';ctx.fillRect(18*T+12,7*T+5,2,2);ctx.fillRect(18*T+18,7*T+5,2,2);
+ // characters
+ person(girl.x,girl.y,true);person(player.x,player.y,false);
+ snow.forEach(s=>{ctx.fillStyle='#fff';ctx.globalAlpha=.7;ctx.fillRect(s.x,s.y,s.s,s.s);ctx.globalAlpha=1;s.y+=s.v;if(s.y>H){s.y=-4;s.x=Math.random()*W}});
+ if(!collected){} 
+ requestAnimationFrame(draw);
+}
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2300)}
+function move(dx,dy){if(!started||!document.getElementById('quiz').classList.contains('hidden'))return;
+ let nx=player.x+dx,ny=player.y+dy;if(tile(nx,ny)===1)return;
+ player.x=nx;player.y=ny;player.face=dx||player.face;
+ // girl follows into previous position
+ let gx=girl.x,gy=girl.y;
+ if(Math.abs(player.x-girl.x)+Math.abs(player.y-girl.y)>2){girl.x=nx-dx;girl.y=ny-dy;}
+ else if(Math.random()>.45){girl.x=gx;girl.y=gy}
+ hearts.forEach(h=>{if(!h.got&&h.x===player.x&&h.y===player.y){h.got=true;collected++;document.getElementById('score').textContent=`♡ ${collected} / 5`;toast('Ты нашла сердечко! Оно для тебя ❤️');}});
+ updateNear();
+}
+function updateNear(){
+ near=null;
+ hearts.forEach(h=>{if(!h.got&&Math.abs(h.x-player.x)+Math.abs(h.y-player.y)<=1)near={type:'heart',h}});
+ if(player.x>=8&&player.x<=12&&player.y<=3)near={type:'quiz',i:0};
+ if(player.x>=15&&player.y>=1&&player.y<=3)near={type:'quiz',i:1};
+ if(player.x>=17&&player.y>=6&&player.y<=8)near={type:'quiz',i:2};
+ if(collected===5&&quizDone.every(Boolean))near={type:'final'};
+}
+function interact(){
+ if(!started)return;updateNear();
+ if(near?.type==='heart'){near.h.got=true;collected++;document.getElementById('score').textContent=`♡ ${collected} / 5`;toast('Сердечко найдено. +1 к теплу этой зимы ❤️');}
+ else if(near?.type==='quiz'){let q=near.i;if(quizDone[q]){toast('Этот секрет уже открыт ❤️');return;}showQuiz(q);}
+ else if(near?.type==='final'){document.getElementById('final').classList.remove('hidden');}
+ else if(collected===5&&!quizDone.every(Boolean)){toast('Сердечки собраны! Найди три места с огоньками и открой секреты.');}
+ else toast('Осмотрись вокруг. Ищи сердечки и места, где горят огоньки.');
+ updateNear();
+ if(collected===5&&quizDone.every(Boolean)){document.getElementById('chapter').textContent='Финал · Наше письмо';toast('Все секреты открыты! Подойди к ёлке и нажми действие.');}
+}
+function showQuiz(i){
+ let q=quizzes[i];document.getElementById('quizTitle').textContent=q.title;document.getElementById('quizText').textContent=q.text;
+ let box=document.getElementById('answers');box.innerHTML='';
+ q.answers.forEach((a,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=a;b.onclick=()=>{if(n===q.correct){quizDone[i]=true;document.getElementById('quiz').classList.add('hidden');toast(q.done);updateNear();if(quizDone.every(Boolean)&&collected===5)document.getElementById('chapter').textContent='Финал · Наше письмо';}else{document.getElementById('quizNote').textContent='Попробуй ещё раз ❤️';}};box.appendChild(b)});
+ document.getElementById('quiz').classList.remove('hidden');
+}
+document.getElementById('start').onclick=()=>{document.getElementById('intro').classList.add('hidden');started=true;toast('Найди пять сердечек на карте ❤️');};
+document.getElementById('again').onclick=()=>{document.getElementById('final').classList.add('hidden');toast('Я бы обнял тебя прямо сейчас ❤️');};
+document.getElementById('action').onclick=interact;
+const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+Object.entries(dirs).forEach(([id,d])=>{let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();move(...d)})});
+window.addEventListener('keydown',e=>{let d={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key];if(d){e.preventDefault();move(...d)}if(e.key===' '||e.key==='Enter')interact()});
+draw();updateNear();
+</script>
+</body></html>
